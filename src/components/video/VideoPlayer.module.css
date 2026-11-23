@@ -1,0 +1,46 @@
+.video {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  background: #000;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+.fallback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.actions button,
+.actions a {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  color: var(--color-lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Same footprint as a portrait phone clip, so the page doesn't jump when it loads. */
+.placeholder {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 75vh;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}

@@ -1,0 +1,71 @@
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.avatarButton {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.avatarButton:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-lime);
+  color: var(--color-on-lime);
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1;
+  border: 2px solid var(--color-bg);
+}
+
+.input {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.link {
+  min-height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-lime);
+  cursor: pointer;
+}
+
+.link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

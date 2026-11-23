@@ -1,0 +1,56 @@
+.adminBar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Scoped so it outranks the Button's own ghost color. */
+.adminBar .danger {
+  color: var(--color-danger);
+}
+
+.note {
+  margin-top: var(--space-4);
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.rowAction {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-1);
+}
+
+.mark {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.mark:hover {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+.mark:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

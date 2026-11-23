@@ -1,0 +1,133 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-lime);
+}
+
+.title {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 15vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.struck {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.08em;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+}
+
+.demoBy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.demoTag {
+  padding: 2px var(--space-2);
+  background: var(--color-lime);
+  border-radius: 2px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-on-lime);
+}
+
+.description {
+  margin-top: var(--space-4);
+  max-width: 48ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+.starts {
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
+}
+
+.deadline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.deadline dt {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.deadline dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.deadline > div:last-child {
+  text-align: right;
+}
+
+.deadline .big {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--color-text-muted);
+}
+
+.deadline .live {
+  color: var(--color-lime);
+}
+
+@media (min-width: 600px) {
+  .deadline {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: var(--space-7);
+  }
+
+  .deadline > div:last-child {
+    text-align: left;
+  }
+}

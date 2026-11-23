@@ -1,0 +1,15 @@
+.message {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid currentColor;
+  background: var(--color-surface);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.success {
+  color: var(--color-lime);
+}

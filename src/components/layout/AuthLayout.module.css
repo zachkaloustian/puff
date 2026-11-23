@@ -1,0 +1,26 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: calc(460px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--space-4)) calc(var(--safe-right) + var(--gutter))
+    calc(var(--safe-bottom) + var(--space-7)) calc(var(--safe-left) + var(--gutter));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  height: var(--topbar-h);
+}
+
+.main {
+  flex: 1;
+  padding-top: var(--space-6);
+}
+
+@media (min-height: 760px) {
+  .main {
+    padding-top: var(--space-8);
+  }
+}

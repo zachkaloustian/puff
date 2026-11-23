@@ -1,0 +1,12 @@
+.banner {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--safe-top));
+  z-index: 19;
+  padding: var(--space-2) var(--gutter);
+  background: var(--color-danger);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}

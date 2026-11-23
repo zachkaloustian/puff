@@ -1,0 +1,92 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 120ms var(--ease-out);
+}
+
+.control:focus-within {
+  border-color: var(--color-lime);
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}
+
+.prefix {
+  padding-left: var(--space-4);
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 49px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--color-text);
+  /* 16px+ stops iOS Safari from zooming in on focus. */
+  font: 500 1rem/1.2 var(--font-body);
+}
+
+.textarea {
+  min-height: 120px;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Native date/time pickers: keep text readable and the control full height. */
+.input::-webkit-datetime-edit {
+  padding: 0;
+}
+
+.input:disabled {
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+.prefix + .input {
+  padding-left: var(--space-1);
+}
+
+.input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.hint,
+.error {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.hint {
+  color: var(--color-text-faint);
+}
+
+.error {
+  color: var(--color-danger);
+}

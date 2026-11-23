@@ -1,0 +1,51 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.existing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-lime);
+  border-radius: var(--radius-sm);
+}
+
+.existingTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-lime);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.existing .meta {
+  margin-bottom: var(--space-2);
+}
+
+.cancel {
+  align-self: center;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: 0;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (min-width: 600px) {
+  .panel {
+    max-width: 440px;
+  }
+}

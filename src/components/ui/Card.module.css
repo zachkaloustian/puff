@@ -1,0 +1,12 @@
+.card {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.accent {
+  border-color: var(--color-border-strong);
+  box-shadow: inset 4px 0 0 var(--color-lime);
+}

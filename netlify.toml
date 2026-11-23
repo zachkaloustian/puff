@@ -1,0 +1,58 @@
+# Netlify build + hosting settings for Puff (a Vite single-page app).
+# Netlify reads this file automatically; nothing needs to be typed into its build settings.
+
+[build]
+  # check-env stops the deploy with a clear message if the Supabase variables are
+  # missing or a secret key was pasted in by mistake.
+  command = "node scripts/check-env.mjs && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 needs Node 20.19+ or 22.12+.
+  NODE_VERSION = "22"
+
+# A code file from an older deploy that no longer exists is a real 404 (not the
+# page), so an open tab notices it's out of date and offers to reload.
+# Existing files are always served first, so this never hides a real asset.
+[[redirects]]
+  from = "/assets/*"
+  to = "/404.html"
+  status = 404
+
+# React Router handles every page in the browser. Any path that isn't a real file
+# (e.g. /crew/leaderboard after a refresh, or a shared /challenges/<id> link)
+# gets index.html. Real files like /assets/*.js are served first, so they're unaffected.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Built JS/CSS have a content hash in their names, so they can be cached forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The page itself must always be re-checked so a new deploy shows up right away.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), payment=(), usb=()"
+    Strict-Transport-Security = "max-age=31536000"
+    # Only this site's own code runs. Data, uploads and videos come from Supabase;
+    # fonts from Google Fonts. blob: covers the local preview of a picked video/photo.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"

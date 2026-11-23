@@ -1,0 +1,92 @@
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.linked {
+  position: relative;
+}
+
+/* Stretched link: the whole row is the tap target. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.linked:hover .link,
+.link:focus-visible {
+  color: var(--color-lime);
+}
+
+.linked .trailing,
+.linked .extra {
+  position: relative;
+  z-index: 1;
+}
+
+.withLeading {
+  grid-template-columns: 28px auto 1fr auto;
+}
+
+.leading {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-text-faint);
+  text-align: center;
+}
+
+.body {
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.nameText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.you {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-lime);
+}
+
+.meta {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.extra {
+  grid-column: 1 / -1;
+}

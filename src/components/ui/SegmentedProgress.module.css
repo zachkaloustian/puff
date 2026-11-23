@@ -1,0 +1,18 @@
+.track {
+  display: flex;
+  gap: 5px;
+  padding: 0 3px;
+}
+
+.segment {
+  flex: 1;
+  height: 10px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  transform: skewX(-24deg);
+}
+
+.filled {
+  background: var(--color-lime);
+  border-color: var(--color-lime);
+}
