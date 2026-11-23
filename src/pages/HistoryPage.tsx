@@ -26,7 +26,6 @@ export function HistoryPage() {
   const { user } = useAuth()
   const crew = useActiveCrew()
   const now = useNow()
-  const isAdmin = crew.role === 'admin'
 
   const load = useCallback(() => loadHistory(crew.id), [crew.id])
   const history = useAsyncData(load)
@@ -35,13 +34,11 @@ export function HistoryPage() {
     <>
       <PageHeader kicker={crew.name} title="History" subtitle="Every challenge, every make, every Puff." />
 
-      {isAdmin && (
-        <div className={styles.newRow}>
-          <ButtonLink to="/challenges/new" variant="ghost" block>
-            New challenge
-          </ButtonLink>
-        </div>
-      )}
+      <div className={styles.newRow}>
+        <ButtonLink to="/challenges/new" variant="ghost" block>
+          New challenge
+        </ButtonLink>
+      </div>
 
       {history.error && !history.data ? (
         <EmptyState
@@ -58,7 +55,7 @@ export function HistoryPage() {
         <p className={styles.muted}>Loading…</p>
       ) : history.data.challenges.length === 0 ? (
         <EmptyState title="Nothing yet">
-          {isAdmin ? 'Create the first challenge for the crew.' : 'Past challenges and their Puffs show up here.'}
+          Set the first challenge for the crew. Past challenges and their Puffs show up here.
         </EmptyState>
       ) : (
         <ol className={styles.weeks}>
@@ -103,7 +100,7 @@ function HistoryRow({ challenge, participants, clips, userId, now }: HistoryRowP
   let summary: string
   switch (phase) {
     case 'draft':
-      summary = 'Draft · only admins can see this'
+      summary = 'Your draft · only you can see it'
       break
     case 'scheduled':
       summary = `Starts ${formatDateTime(challenge.starts_at)}`

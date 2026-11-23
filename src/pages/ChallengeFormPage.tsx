@@ -1,12 +1,13 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { useAuth } from '../auth/authContext'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { FormMessage } from '../components/ui/FormMessage'
 import { PageHeader } from '../components/ui/PageHeader'
 import { TextAreaField } from '../components/ui/TextAreaField'
 import { TextField } from '../components/ui/TextField'
-import { useActiveCrew, useCrew } from '../crew/crewContext'
+import { useActiveCrew } from '../crew/crewContext'
 import { UploadProgress } from '../components/video/UploadProgress'
 import { VideoPicker, type PickedVideo } from '../components/video/VideoPicker'
 import {
@@ -54,11 +55,12 @@ type Errors = Partial<Record<'demo' | 'title' | 'description' | 'startsAt' | 'de
 
 function ChallengeForm({ challenge }: { challenge?: Challenge }) {
   const activeCrew = useActiveCrew()
-  const { crews } = useCrew()
+  const { user } = useAuth()
   const navigate = useNavigate()
 
   const crewId = challenge?.crew_id ?? activeCrew.id
-  const isAdmin = crews?.find((c) => c.id === crewId)?.role === 'admin'
+  // Anyone in the crew can start one; only its setter edits it.
+  const canEdit = !challenge || challenge.created_by === user?.id
 
   const [initial] = useState(() =>
     challenge ? { startsAt: challenge.starts_at, deadline: challenge.deadline } : defaultChallengeWindow(new Date()),
@@ -82,8 +84,15 @@ function ChallengeForm({ challenge }: { challenge?: Challenge }) {
   const loadDemoUrl = useCallback(() => signVideoUrl(storedDemoPath!), [storedDemoPath])
   const storedDemo = useAsyncData(storedDemoPath ? loadDemoUrl : null)
 
-  if (!isAdmin) {
-    return <EmptyState title="Admins only">Only crew admins can create or edit challenges.</EmptyState>
+  if (!canEdit) {
+    return (
+      <EmptyState
+        title="Not your challenge"
+        action={<Link to={`/challenges/${challenge!.id}`}>Back to the challenge</Link>}
+      >
+        Only the person who set this challenge can edit it.
+      </EmptyState>
+    )
   }
 
   const phase = challenge ? challengePhase(challenge, openedAt) : 'draft'
@@ -189,7 +198,7 @@ function ChallengeForm({ challenge }: { challenge?: Challenge }) {
         subtitle={
           isPublished
             ? 'The crew sees changes right away.'
-            : 'Save it as a draft to finish later, or publish it now.'
+            : 'First one to publish sets this week’s challenge. Save a draft to finish later.'
         }
       />
 

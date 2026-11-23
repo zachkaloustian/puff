@@ -28,8 +28,8 @@ You don't need to type any build settings into Netlify.
 
 ## 0. Before you start
 
-- [ ] All 9 files in `supabase/migrations/` are applied to your Supabase project, in order.
-      (Confirmed on 2026-11-23: the newest, `20261125000000_profile_pictures.sql`, is live.)
+- [ ] All 10 files in `supabase/migrations/` are applied to your Supabase project, in order.
+      (On 2026-11-23 the first 9 were confirmed live; the 10th, `20261126000000_anyone_sets_challenge.sql`, was added after.)
 - [ ] `npm test` passes (74 tests) and `npm run build` works on your computer.
 
 ## 1. Put the code on GitHub
@@ -134,9 +134,10 @@ and a third (C) that is **not** in the crew.
 
 **Crew, challenges, videos**
 - [ ] A creates a crew. B joins with the invite code.
-- [ ] A creates a challenge, uploads the trick video, publishes. B sees it on Home.
-- [ ] B uploads a clip **from the iPhone** (a 20–60 s video). The progress bar moves; it finishes;
-      B shows COMPLETED. The clip plays inline on both phones.
+- [ ] B (not an admin) creates a challenge, uploads the trick video, publishes. A sees it on Home.
+- [ ] A tries to publish a different challenge. It's refused with "B already set this week's challenge".
+- [ ] A uploads a clip **from the iPhone** (a 20–60 s video). The progress bar moves; it finishes;
+      A shows COMPLETED. The clip plays inline on both phones.
 - [ ] Scroll a challenge with several clips. Each loads as you reach it. Playing one pauses the other.
 - [ ] React with 🔥 on a clip; the other account sees it after a refresh.
 - [ ] Add a profile picture on the Profile tab; it shows on the Crew list for the other account.

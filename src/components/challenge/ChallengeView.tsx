@@ -47,7 +47,7 @@ const STATUS_WORD: Record<ParticipantStatus, string> = {
   pending: 'automatic',
 }
 
-/** A challenge with its crew's statuses and (for admins) its controls. Used by Home and the detail page. */
+/** A challenge with its crew's statuses and its controls (for its setter and crew admins). Used by Home and the detail page. */
 export function ChallengeView({ challenge, onChanged, initialNotice }: ChallengeViewProps) {
   const { user } = useAuth()
   const { crews } = useCrew()
@@ -142,7 +142,7 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
   }
 
   const publish = () =>
-    window.confirm('Publish this challenge? Everyone currently in the crew will be in it.') &&
+    window.confirm('Publish this challenge? You’ll be this week’s setter, and everyone currently in the crew will be in it.') &&
     run(async () => {
       await publishChallenge(challenge.id)
       onChanged()
@@ -187,7 +187,11 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
   const clips = submissions.data ?? []
   const myClip = clips.find((s) => s.userId === user?.id)
   const clipTimes = new Map(clips.map((s) => [s.userId, s.submittedAt]))
-  const canEdit = isAdmin && (phase === 'draft' || phase === 'scheduled' || phase === 'active')
+  // The setter runs their own challenge; admins can only cancel it (moderation).
+  const isSetter = Boolean(user) && challenge.created_by === user?.id
+  const editable = phase === 'draft' || phase === 'scheduled' || phase === 'active'
+  const canEdit = isSetter && editable
+  const canCancel = editable && (isSetter || (isAdmin && phase !== 'draft'))
   const canCorrect = isAdmin && challenge.status !== 'draft'
 
   // Participants can submit or replace their clip until the deadline. Whoever
@@ -224,16 +228,18 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
         }
       />
 
-      {canEdit && (
-        <div className={styles.adminBar} role="group" aria-label="Admin actions">
-          {phase === 'draft' && (
+      {canCancel && (
+        <div className={styles.adminBar} role="group" aria-label="Challenge actions">
+          {canEdit && phase === 'draft' && (
             <Button onClick={() => void publish()} disabled={busy || !demoPath}>
               Publish
             </Button>
           )}
-          <ButtonLink to={`/challenges/${challenge.id}/edit`} variant="ghost">
-            Edit
-          </ButtonLink>
+          {canEdit && (
+            <ButtonLink to={`/challenges/${challenge.id}/edit`} variant="ghost">
+              Edit
+            </ButtonLink>
+          )}
           <Button variant="ghost" className={styles.danger} onClick={() => void cancel()} disabled={busy}>
             {phase === 'draft' ? 'Discard' : 'Cancel challenge'}
           </Button>
@@ -328,7 +334,7 @@ function phaseNote(challenge: Challenge, phase: ReturnType<typeof challengePhase
   switch (phase) {
     case 'draft':
       return challenge.demo_video_path
-        ? 'Draft — only admins can see it. Publishing locks in everyone currently in the crew.'
+        ? 'Draft — only you can see it. First to publish sets this week’s challenge, and everyone currently in the crew is in.'
         : 'Draft — add a video of you landing the trick (tap Edit) before you can publish.'
     case 'scheduled':
       return `Starts ${formatDateTime(challenge.starts_at)}. Everyone below is in.`

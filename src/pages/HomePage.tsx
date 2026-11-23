@@ -17,7 +17,6 @@ import styles from './HomePage.module.css'
 export function HomePage() {
   const crew = useActiveCrew()
   const now = useNow()
-  const isAdmin = crew.role === 'admin'
 
   const load = useCallback(() => fetchCrewChallenges(crew.id), [crew.id])
   const challenges = useAsyncData(load)
@@ -39,6 +38,7 @@ export function HomePage() {
   const current = list.find((c) => isOpen(c, now))
   if (current) return <ChallengeView challenge={current} onChanged={challenges.reload} />
 
+  // Drafts are only ever visible to the person writing them, so these are yours.
   const drafts = list.filter((c) => c.status === 'draft').length
   const last = list.find((c) => c.status !== 'draft')
 
@@ -46,22 +46,18 @@ export function HomePage() {
     <>
       <PageHeader kicker={`Week ${getIsoWeek(new Date(now)).week} · ${crew.name}`} title="No challenge yet" />
       <EmptyState
-        title={isAdmin ? 'Set this week’s challenge' : 'Waiting on the drop'}
+        title="Set this week’s challenge"
         action={
-          isAdmin && (
-            <ButtonLink to="/challenges/new" size="lg">
-              Create a challenge
-            </ButtonLink>
-          )
+          <ButtonLink to="/challenges/new" size="lg">
+            Create a challenge
+          </ButtonLink>
         }
       >
-        {isAdmin
-          ? 'Pick the trick, set a deadline, and publish it to the crew.'
-          : 'When an admin publishes the next challenge, it shows up here.'}
+        Nobody has set one yet. Film yourself landing a trick, name it, and publish it. The first one in sets the week.
       </EmptyState>
 
       <div className={styles.links}>
-        {isAdmin && drafts > 0 && (
+        {drafts > 0 && (
           <Link to="/history">
             You have {drafts} {drafts === 1 ? 'draft' : 'drafts'} — open History to publish
           </Link>

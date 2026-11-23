@@ -16,8 +16,10 @@ There's nothing to download or install.
 1. **Sign up** with your email, a username and a display name, then confirm your email.
 2. **Join your crew** with its 8-character invite code, or start a new crew. Crews are private:
    only members can see anything inside them.
-3. **The challenge drops.** An admin films themselves landing the trick, names it, sets a deadline
-   and publishes it. Everyone in the crew sees it on **Home** with a countdown.
+3. **Set the challenge.** Anyone in the crew can do it: film yourself landing the trick, name it,
+   set a deadline and publish. Only one challenge runs at a time, so **the first person to publish
+   is this week's setter**. Anyone else trying is told who beat them to it. After the deadline,
+   anyone (including the same person) can set the next one. Everyone sees it on **Home** with a countdown.
 4. **Upload your clip** from your phone before the deadline. You're **COMPLETED** right away. You
    can replace your clip until the deadline.
 5. **Deadline passes.** Anyone without an on-time clip gets **PUFFED** automatically, even if nobody
@@ -30,7 +32,7 @@ There's nothing to download or install.
 | Tab | What's there |
 | --- | ------------ |
 | **Home** | This week's challenge: the trick video, the deadline countdown, your upload, the crew's progress and clips |
-| **Crew** | Leaderboard, invite code, members (tap anyone for their profile and history). Admins manage roles here |
+| **Crew** | Leaderboard, invite code, members (tap anyone for their profile and history). Admins manage members here |
 | **History** | Every past challenge with its clips and outcomes |
 | **Profile** | Your picture, stats, challenge history and account settings |
 
@@ -39,14 +41,17 @@ There's nothing to download or install.
 | Status | When |
 | ------ | ---- |
 | **PENDING** | The challenge is open and you haven't uploaded yet |
-| **COMPLETED** | Your clip finished uploading before the deadline, or you filmed the trick video |
+| **COMPLETED** | Your clip finished uploading before the deadline, or you're the setter (you filmed the trick video) |
 | **PUFFED** | The deadline passed with no on-time clip |
 | **EXEMPT** | The challenge was canceled, or an admin excused you |
 
 - "On time" means the video finished uploading before the deadline. A 5-minute grace period only
   lets an upload that finished in time get saved. Late videos are never accepted.
-- Admins can correct anyone's status (not their own) with a reason. Corrections are visible to the
-  whole crew and kept in the challenge's history.
+- The setter can edit, or cancel, their own challenge until the deadline. Drafts are visible only to
+  the person writing them.
+- Admins don't set challenges any differently from anyone else. They look after the crew: they can
+  cancel any challenge, manage members and invite codes, and correct anyone's status (not their
+  own) with a reason. Corrections are visible to the whole crew and kept in the challenge's history.
 - Someone who joins mid-challenge isn't part of that one and can't be Puffed for it.
 
 ### Stats and leaderboard
@@ -129,14 +134,15 @@ each file **in order, once**, in **SQL Editor → New query** (paste the whole f
 | 1 | `20261028000000_profiles_crews.sql` | Profiles, crews, members, roles, invite codes |
 | 2 | `20261029000000_challenges.sql` | Challenges and participation |
 | 3 | `20261030000000_video_submissions.sql` | Private `challenge-videos` bucket and clip uploads |
-| 4 | `20261031000000_challenge_demo_video.sql` | The admin's trick video on each challenge |
+| 4 | `20261031000000_challenge_demo_video.sql` | The setter's trick video on each challenge |
 | 5 | `20261123000000_puff_status_values.sql` | PUFFED / EXEMPT statuses. **Run it by itself** |
 | 6 | `20261123000100_automatic_puffs.sql` | Automatic Puffs, status history, admin corrections |
 | 7 | `20261123000200_schedule_puff_job.sql` | The every-minute deadline job (pg_cron) |
 | 8 | `20261124000000_crew_stats_reactions.sql` | Stats, streaks, leaderboard data, reactions |
 | 9 | `20261125000000_profile_pictures.sql` | Private `avatars` bucket and profile pictures |
+| 10 | `20261126000000_anyone_sets_challenge.sql` | Any member can set the week's challenge; first to publish wins |
 
-- Supabase may warn that a file contains "destructive operations". That's expected for files 8 and 9
+- Supabase may warn that a file contains "destructive operations". That's expected for files 8–10
   (they replace functions and set permissions) and is safe.
 - An error like `already exists` means the file was already applied. Don't run it twice.
 - Future database changes get a new file here and go into Supabase **before** the site update that needs them.
