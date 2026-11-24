@@ -25,3 +25,33 @@
     max-width: 1040px;
   }
 }
+
+/* The active crew's name, styled like a stamp. Long names are cut off with "…". */
+.crew {
+  min-width: 0;
+  max-width: 50%;
+  padding: 3px var(--space-2);
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 120ms var(--ease-out);
+}
+
+.crew:hover {
+  color: var(--color-lime);
+}
+
+@media (min-width: 900px) {
+  .crew {
+    max-width: 220px;
+  }
+}

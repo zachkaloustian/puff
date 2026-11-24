@@ -1,12 +1,11 @@
 import { Link } from 'react-router'
-import { getIsoWeek } from '../../lib/week'
+import { useCrew } from '../../crew/crewContext'
 import { Wordmark } from '../brand/Wordmark'
-import { Stamp } from '../ui/Stamp'
 import { NavBar } from './NavBar'
 import styles from './TopBar.module.css'
 
 export function TopBar() {
-  const { week } = getIsoWeek()
+  const { activeCrew } = useCrew()
 
   return (
     <header className={styles.bar}>
@@ -15,7 +14,11 @@ export function TopBar() {
           <Wordmark />
         </Link>
         <NavBar variant="inline" />
-        <Stamp tone="muted">Wk {String(week).padStart(2, '0')}</Stamp>
+        {activeCrew && (
+          <Link to="/crew" className={styles.crew} title={activeCrew.name} aria-label={`Your crew: ${activeCrew.name}`}>
+            {activeCrew.name}
+          </Link>
+        )}
       </div>
     </header>
   )
