@@ -80,7 +80,8 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
 
   const demoPath = challenge.demo_video_path
   const loadDemoUrl = useCallback(() => signVideoUrl(demoPath!), [demoPath])
-  const demoUrl = useAsyncData(demoPath ? loadDemoUrl : null)
+  const demoExpired = Boolean(challenge.demo_expired_at)
+  const demoUrl = useAsyncData(demoPath && !demoExpired ? loadDemoUrl : null)
 
   // The database decides every status. The app only refreshes at the moments
   // things can change, and — as a fallback to the scheduled job — asks the server
@@ -211,7 +212,11 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
       <ChallengeHero
         challenge={challenge}
         now={now}
-        demo={demoPath ? { url: demoUrl.data, byName: demoByName, onReload: demoUrl.reload } : undefined}
+        demo={
+          demoPath
+            ? { url: demoExpired ? null : demoUrl.data, byName: demoByName, onReload: demoUrl.reload, expired: demoExpired }
+            : undefined
+        }
         action={
           canSubmit ? (
             <SubmitClipPanel

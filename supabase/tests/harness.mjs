@@ -3,7 +3,7 @@
 // authenticated roles, and Storage's buckets/objects tables), plus every
 // migration in supabase/migrations applied in order.
 //
-// The pg_cron scheduling migration is skipped: pg_cron only exists on real
+// The pg_cron scheduling migrations are skipped: pg_cron only exists on real
 // Postgres/Supabase. Tests call private.finalize_due_challenges() directly —
 // the exact statement the scheduled job runs.
 
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations')
-const NEEDS_PG_CRON = /schedule_puff_job/
+const NEEDS_PG_CRON = /schedule_puff_job|schedule_video_cleanup/
 
 const SUPABASE_STUBS = `
   create role anon nologin;

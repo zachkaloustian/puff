@@ -152,6 +152,8 @@ export type Database = {
           demo_size_bytes: number | null
           demo_uploaded_by: string | null
           demo_uploaded_at: string | null
+          /** The trick video's file was removed by the automatic cleanup. */
+          demo_expired_at: string | null
           /** Set when the deadline job (or a cancel) locked in the results. */
           finalized_at: string | null
         }
@@ -192,6 +194,8 @@ export type Database = {
           content_type: string
           size_bytes: number
           submitted_at: string
+          /** The clip's file was removed by the automatic cleanup (results stay). */
+          video_expired_at: string | null
           created_at: string
           updated_at: string
         }

@@ -17,27 +17,31 @@ export type Submission = {
   videoPath: string
   /** Short-lived signed playback URL, or null if signing failed. */
   url: string | null
+  /** The video file was removed by the automatic cleanup (old challenge). */
+  expired: boolean
 }
 
 /** A challenge's clips, newest first, each with a signed playback URL. */
 export async function fetchSubmissions(challengeId: string): Promise<Submission[]> {
   const { data, error } = await supabase
     .from('challenge_submissions')
-    .select('id, challenge_id, user_id, video_path, caption, content_type, size_bytes, submitted_at, profile:profiles(display_name, username, avatar_path)')
+    .select('id, challenge_id, user_id, video_path, caption, content_type, size_bytes, submitted_at, video_expired_at, profile:profiles(display_name, username, avatar_path)')
     .eq('challenge_id', challengeId)
     .order('submitted_at', { ascending: false })
   if (error) throw error
   if (data.length === 0) return []
 
   // Storage policies decide who may sign: only members of the clip's crew.
-  const { data: signed, error: signError } = await supabase.storage
-    .from(VIDEO_BUCKET)
-    .createSignedUrls(
-      data.map((row) => row.video_path),
-      SIGNED_URL_TTL_SECONDS,
-    )
-  if (signError) throw signError
-  const urlByPath = new Map(signed.map((s) => [s.path, s.error ? null : s.signedUrl]))
+  // Expired clips have no file left to sign.
+  const playable = data.filter((row) => !row.video_expired_at).map((row) => row.video_path)
+  const urlByPath = new Map<string | null, string | null>()
+  if (playable.length > 0) {
+    const { data: signed, error: signError } = await supabase.storage
+      .from(VIDEO_BUCKET)
+      .createSignedUrls(playable, SIGNED_URL_TTL_SECONDS)
+    if (signError) throw signError
+    for (const s of signed) urlByPath.set(s.path, s.error ? null : s.signedUrl)
+  }
 
   return data.map((row) => ({
     id: row.id,
@@ -52,6 +56,7 @@ export async function fetchSubmissions(challengeId: string): Promise<Submission[
     submittedAt: row.submitted_at,
     videoPath: row.video_path,
     url: urlByPath.get(row.video_path) ?? null,
+    expired: Boolean(row.video_expired_at),
   }))
 }
 

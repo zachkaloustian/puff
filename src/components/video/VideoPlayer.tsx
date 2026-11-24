@@ -6,6 +6,8 @@ type VideoPlayerProps = {
   url: string | null
   /** Re-fetch signed URLs, e.g. after one expired. */
   onReload?: () => void
+  /** The file was removed by the automatic cleanup: show a note instead of a player. */
+  expired?: boolean
 }
 
 // Only one clip plays at a time: starting one pauses the others (saves data and battery).
@@ -43,9 +45,17 @@ function useNearViewport<T extends Element>() {
  * Inline player for a stored clip, with a fallback when it can't play.
  * Clips further down a feed don't touch the network until you scroll near them.
  */
-export function VideoPlayer({ url, onReload }: VideoPlayerProps) {
+export function VideoPlayer({ url, onReload, expired = false }: VideoPlayerProps) {
   const [failed, setFailed] = useState(false)
   const [ref, near] = useNearViewport<HTMLDivElement>()
+
+  if (expired) {
+    return (
+      <div className={styles.fallback}>
+        <p>Clip expired. Videos are kept for 4 weeks after a challenge ends to save space. The result still counts.</p>
+      </div>
+    )
+  }
 
   if (!url || failed) {
     return (

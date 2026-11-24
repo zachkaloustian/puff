@@ -75,6 +75,8 @@ streak, then Landed) or **Rate** (ties: more results). Exact ties share a rank.
 
 - Everything belongs to a crew. Only that crew's members can see its challenges, clips, reactions,
   stats and member profiles. People outside the crew, people who left, and signed-out visitors get nothing.
+- Videos are kept for 4 weeks after a challenge ends, then deleted automatically to save space
+  (the results stay).
 - Videos and profile pictures are stored in **private** storage, never in the database. They're
   shown through links that expire after an hour.
 - Every table has Row Level Security. Changes go through database functions that check who's asking.
@@ -141,8 +143,10 @@ each file **in order, once**, in **SQL Editor → New query** (paste the whole f
 | 8 | `20261124000000_crew_stats_reactions.sql` | Stats, streaks, leaderboard data, reactions |
 | 9 | `20261125000000_profile_pictures.sql` | Private `avatars` bucket and profile pictures |
 | 10 | `20261126000000_anyone_sets_challenge.sql` | Any member can set the week's challenge; first to publish wins |
+| 11 | `20261127000000_video_cleanup.sql` | Automatic cleanup of old videos (see below) |
+| 12 | `20261127000100_schedule_video_cleanup.sql` | Runs the cleanup every hour (pg_cron + pg_net) |
 
-- Supabase may warn that a file contains "destructive operations". That's expected for files 8–10
+- Supabase may warn that a file contains "destructive operations". That's expected for files 8–12
   (they replace functions and set permissions) and is safe.
 - An error like `already exists` means the file was already applied. Don't run it twice.
 - Future database changes get a new file here and go into Supabase **before** the site update that needs them.
@@ -153,6 +157,34 @@ so email links work during local development. The live-site settings are in DEPL
 **Video size:** the Supabase Free plan allows 50 MB per file, roughly 30–60 seconds of iPhone video.
 For bigger clips (paid plan): raise **Storage → Settings** and the `challenge-videos` bucket limit,
 then set `VITE_MAX_VIDEO_MB` to match.
+
+### Automatic video cleanup
+
+To stay inside Supabase's free 1 GB of storage, an hourly job deletes old video files:
+
+- **Clips and trick videos** of challenges that ended **more than 4 weeks ago**. Results, Puffs,
+  stats, streaks, captions and reactions all stay; the app shows "Clip expired" in place of the video.
+- **Leftover files** nothing points to (a failed upload, an old profile picture) after 2 days.
+
+Only Supabase's Storage service can delete files, so the job sends it delete requests using a
+**secret key stored in Supabase Vault** (encrypted, inside the database). The key is never in the app,
+on GitHub or on Netlify. Until the key is set up, the job deletes nothing.
+
+**One-time setup** (after running files 11 and 12):
+1. Supabase → **Project Settings → API Keys** → **Secret keys** → create a new secret key named
+   `puff-cleanup` and copy it (`sb_secret_…`).
+2. **SQL Editor → New query**, paste this with your project URL and that key, and **Run**:
+   ```sql
+   select vault.create_secret('https://<your-project-ref>.supabase.co', 'puff_project_url');
+   select vault.create_secret('sb_secret_…paste here…', 'puff_storage_key');
+   ```
+   The SQL Editor keeps your queries in its sidebar (under **PRIVATE**). Afterwards, delete that
+   query there (**⋯ → Delete query**) so the key isn't left sitting in it.
+3. Check it: `select private.cleanup_videos();` should return `"configured": true`.
+
+To change the key later: `select vault.update_secret((select id from vault.secrets where name = 'puff_storage_key'), 'sb_secret_new…');`
+To keep videos longer, change `28 days` in `private.video_retention()`. To stop it:
+`select cron.unschedule('puff-video-cleanup');`
 
 ### Checking the Puff timer
 

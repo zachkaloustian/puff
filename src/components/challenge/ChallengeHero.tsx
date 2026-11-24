@@ -12,7 +12,7 @@ type ChallengeHeroProps = {
   /** Primary action under the deadline, e.g. the submit button. */
   action?: ReactNode
   /** The setter's trick video. url undefined = still loading. */
-  demo?: { url: string | null | undefined; byName: string | null; onReload: () => void }
+  demo?: { url: string | null | undefined; byName: string | null; onReload: () => void; expired?: boolean }
 }
 
 /** The challenge: big title, the trick video, the brief, its dates, and the main action. */
@@ -47,7 +47,7 @@ export function ChallengeHero({ challenge, now, action, demo }: ChallengeHeroPro
           {demo.url === undefined ? (
             <p className={styles.starts}>Loading the trick video…</p>
           ) : (
-            <VideoPlayer url={demo.url} onReload={demo.onReload} />
+            <VideoPlayer url={demo.url} onReload={demo.onReload} expired={demo.expired} />
           )}
           <figcaption className={styles.demoBy}>
             <span className={styles.demoTag}>Proof</span> Landed by {demo.byName ?? 'the setter'}
