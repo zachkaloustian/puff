@@ -22,6 +22,8 @@ function useNearViewport<T extends Element>() {
   useEffect(() => {
     const el = ref.current
     if (near || !el) return
+    // Measure against the scrolling page area, so the margin below loads clips a screen early.
+    const root = el.closest('[data-scroll-root]')
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -29,7 +31,7 @@ function useNearViewport<T extends Element>() {
           observer.disconnect()
         }
       },
-      { rootMargin: '100% 0px' },
+      { root, rootMargin: '100% 0px' },
     )
     observer.observe(el)
     return () => observer.disconnect()

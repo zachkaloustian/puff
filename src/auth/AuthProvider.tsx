@@ -32,6 +32,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const userId = session?.user.id ?? null
 
+  // A sign-in saved on this device can outlive its account (e.g. the account was
+  // deleted). Ask the server once per account; if it no longer recognizes it,
+  // sign out locally so the person lands on the sign-in screen instead of
+  // getting "permission denied" errors. Network trouble is not a reason to sign out.
+  useEffect(() => {
+    if (!userId) return
+    supabase.auth.getUser().then(({ error }) => {
+      const gone = error && 'status' in error && [401, 403, 404].includes(error.status as number)
+      if (gone) void supabase.auth.signOut({ scope: 'local' })
+    })
+  }, [userId])
+
   useEffect(() => {
     if (!userId) return
     let cancelled = false
