@@ -21,11 +21,15 @@ export type Submission = {
   expired: boolean
 }
 
-/** A challenge's clips, newest first, each with a signed playback URL. */
+/**
+ * A challenge's clips, newest first, each with a signed playback URL.
+ * The profile join names its foreign key: reactions also link clips to profiles,
+ * so a bare profiles(...) embed is ambiguous and the API rejects it.
+ */
 export async function fetchSubmissions(challengeId: string): Promise<Submission[]> {
   const { data, error } = await supabase
     .from('challenge_submissions')
-    .select('id, challenge_id, user_id, video_path, caption, content_type, size_bytes, submitted_at, video_expired_at, profile:profiles(display_name, username, avatar_path)')
+    .select('id, challenge_id, user_id, video_path, caption, content_type, size_bytes, submitted_at, video_expired_at, profile:profiles!challenge_submissions_user_id_fkey(display_name, username, avatar_path)')
     .eq('challenge_id', challengeId)
     .order('submitted_at', { ascending: false })
   if (error) throw error

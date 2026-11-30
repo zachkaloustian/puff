@@ -200,7 +200,13 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
   // filmed the trick video already landed it, so they don't need to.
   const isDemoUploader = Boolean(user) && challenge.demo_uploaded_by === user?.id
   const canSubmit =
-    phase === 'active' && Boolean(me) && Boolean(user) && !isDemoUploader && submissions.data !== undefined
+    phase === 'active' &&
+    Boolean(me) &&
+    Boolean(user) &&
+    !isDemoUploader &&
+    // Wait for the clip list (to offer "Replace"), but never let a failed load hide the
+    // button: the server replaces an existing clip either way.
+    (submissions.data !== undefined || submissions.error !== null)
   const demoByName = isDemoUploader
     ? 'you'
     : (list.find((p) => p.userId === challenge.demo_uploaded_by)?.displayName ?? null)
