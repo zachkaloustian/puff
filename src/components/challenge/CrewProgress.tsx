@@ -50,6 +50,8 @@ export function CrewProgress({ participants, currentUserId, clipTimes, renderAct
             meta={
               p.adminOverride
                 ? 'Set by an admin · see Corrections'
+                : p.joinedLate && (p.status === 'pending' || p.status === 'exempt')
+                ? 'Joined late · no Puff if missed'
                 : p.completedAt
                 ? `Landed ${formatShortDateTime(p.completedAt)}`
                 : clipTimes?.has(p.userId)

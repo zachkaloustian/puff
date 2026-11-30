@@ -299,6 +299,8 @@ export type Database = {
           admin_override: boolean
           finalized_at: string | null
           avatar_path: string | null
+          /** Joined the crew after this challenge started: missing it means EXEMPT, not PUFFED. */
+          joined_late: boolean
         }
         Relationships: []
       }

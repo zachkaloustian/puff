@@ -25,6 +25,8 @@ export type Participant = {
   completedAt: string | null
   /** An admin set this status by hand. */
   adminOverride: boolean
+  /** Joined after the challenge started: no Puff if they miss it. */
+  joinedLate: boolean
 }
 
 /** One challenge in a member’s history, with how it went for them. */
@@ -61,7 +63,7 @@ export async function fetchParticipants(challengeIds: string[]): Promise<Map<str
 
   const { data, error } = await supabase
     .from('challenge_participant_statuses')
-    .select('challenge_id, user_id, display_name, username, avatar_path, effective_status, completed_at, admin_override')
+    .select('challenge_id, user_id, display_name, username, avatar_path, effective_status, completed_at, admin_override, joined_late')
     .in('challenge_id', challengeIds)
   if (error) throw error
 
@@ -75,6 +77,7 @@ export async function fetchParticipants(challengeIds: string[]): Promise<Map<str
       status: row.effective_status,
       completedAt: row.completed_at,
       adminOverride: row.admin_override,
+      joinedLate: row.joined_late ?? false,
     })
     byChallenge.set(row.challenge_id, list)
   }

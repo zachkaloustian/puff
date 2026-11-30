@@ -9,6 +9,7 @@ import {
   fetchStatusHistory,
   finalizeChallengeIfDue,
   publishChallenge,
+  type Participant,
 } from '../../data/challenges'
 import { fetchReactions } from '../../data/reactions'
 import { fetchSubmissions, signVideoUrl } from '../../data/submissions'
@@ -253,7 +254,7 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
 
       {notice && <FormMessage tone={notice.tone}>{notice.text}</FormMessage>}
 
-      <p className={styles.note}>{phaseNote(challenge, phase, Boolean(me), participants.data !== undefined)}</p>
+      <p className={styles.note}>{phaseNote(challenge, phase, me, participants.data !== undefined)}</p>
 
       {challenge.status !== 'draft' &&
         (participants.error && !participants.data ? (
@@ -335,7 +336,12 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
   )
 }
 
-function phaseNote(challenge: Challenge, phase: ReturnType<typeof challengePhase>, isParticipant: boolean, loaded: boolean) {
+function phaseNote(
+  challenge: Challenge,
+  phase: ReturnType<typeof challengePhase>,
+  me: Participant | undefined,
+  loaded: boolean,
+) {
   switch (phase) {
     case 'draft':
       return challenge.demo_video_path
@@ -344,9 +350,11 @@ function phaseNote(challenge: Challenge, phase: ReturnType<typeof challengePhase
     case 'scheduled':
       return `Starts ${formatDateTime(challenge.starts_at)}. Everyone below is in.`
     case 'active':
-      return loaded && !isParticipant
-        ? 'You joined after this one started, so you’re in from the next challenge.'
-        : 'Upload your clip before the deadline and you’re COMPLETED. No clip, and you take the Puff.'
+      if (loaded && !me) return 'You’re not part of this one, so you’re in from the next challenge.'
+      if (me?.joinedLate && me.status === 'pending') {
+        return 'You joined mid-challenge, so you’re in. Upload a clip before the deadline to land it. Miss it and you’re excused, no Puff.'
+      }
+      return 'Upload your clip before the deadline and you’re COMPLETED. No clip, and you take the Puff.'
     case 'closed':
       return challenge.finalized_at
         ? 'Final results. Puffs are locked in — only an admin correction can change them.'

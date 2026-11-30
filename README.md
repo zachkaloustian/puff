@@ -43,7 +43,7 @@ There's nothing to download or install.
 | **PENDING** | The challenge is open and you haven't uploaded yet |
 | **COMPLETED** | Your clip finished uploading before the deadline, or you're the setter (you filmed the trick video) |
 | **PUFFED** | The deadline passed with no on-time clip |
-| **EXEMPT** | The challenge was canceled, or an admin excused you |
+| **EXEMPT** | The challenge was canceled, an admin excused you, or you joined mid-challenge and didn't get a clip in |
 
 - "On time" means the video finished uploading before the deadline. A 5-minute grace period only
   lets an upload that finished in time get saved. Late videos are never accepted.
@@ -52,7 +52,9 @@ There's nothing to download or install.
 - Admins don't set challenges any differently from anyone else. They look after the crew: they can
   cancel any challenge, manage members and invite codes, and correct anyone's status (not their
   own) with a reason. Corrections are visible to the whole crew and kept in the challenge's history.
-- Someone who joins mid-challenge isn't part of that one and can't be Puffed for it.
+- Someone who joins the crew while a challenge is running is added to it straight away and can
+  upload a clip. Because they had less time, missing it gets them EXEMPT, not a Puff. Joining
+  before a challenge starts means normal rules.
 
 ### Stats and leaderboard
 
@@ -145,8 +147,9 @@ each file **in order, once**, in **SQL Editor → New query** (paste the whole f
 | 10 | `20261126000000_anyone_sets_challenge.sql` | Any member can set the week's challenge; first to publish wins |
 | 11 | `20261127000000_video_cleanup.sql` | Automatic cleanup of old videos (see below) |
 | 12 | `20261127000100_schedule_video_cleanup.sql` | Runs the cleanup every hour (pg_cron + pg_net) |
+| 13 | `20261130000000_late_joiners.sql` | People who join mid-challenge take part in it |
 
-- Supabase may warn that a file contains "destructive operations". That's expected for files 8–12
+- Supabase may warn that a file contains "destructive operations". That's expected for files 8–13
   (they replace functions and set permissions) and is safe.
 - An error like `already exists` means the file was already applied. Don't run it twice.
 - Future database changes get a new file here and go into Supabase **before** the site update that needs them.
