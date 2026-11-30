@@ -11,7 +11,7 @@ import {
   publishChallenge,
   type Participant,
 } from '../../data/challenges'
-import { fetchReactions } from '../../data/reactions'
+import { fetchDemoReactions, fetchReactions, toggleDemoReaction } from '../../data/reactions'
 import { fetchSubmissions, signVideoUrl } from '../../data/submissions'
 import { SUBMISSION_GRACE_MS, challengePhase } from '../../lib/challenge'
 import { friendlyError } from '../../lib/errors'
@@ -23,6 +23,7 @@ import { Button, ButtonLink } from '../ui/Button'
 import { FormMessage } from '../ui/FormMessage'
 import { ChallengeHero } from './ChallengeHero'
 import { ClipFeed } from './ClipFeed'
+import { ReactionBar } from './ReactionBar'
 import { CrewProgress } from './CrewProgress'
 import { StatusCorrection } from './StatusCorrection'
 import { StatusHistory } from './StatusHistory'
@@ -83,6 +84,10 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
   const loadDemoUrl = useCallback(() => signVideoUrl(demoPath!), [demoPath])
   const demoExpired = Boolean(challenge.demo_expired_at)
   const demoUrl = useAsyncData(demoPath && !demoExpired ? loadDemoUrl : null)
+
+  // Reactions on the trick video (published challenges only).
+  const loadDemoReactions = useCallback(() => fetchDemoReactions(challenge.id), [challenge.id])
+  const demoReactions = useAsyncData(challenge.published_at && demoPath ? loadDemoReactions : null)
 
   // The database decides every status. The app only refreshes at the moments
   // things can change, and — as a fallback to the scheduled job — asks the server
@@ -221,7 +226,21 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
         now={now}
         demo={
           demoPath
-            ? { url: demoExpired ? null : demoUrl.data, byName: demoByName, onReload: demoUrl.reload, expired: demoExpired }
+            ? {
+                url: demoExpired ? null : demoUrl.data,
+                byName: demoByName,
+                onReload: demoUrl.reload,
+                expired: demoExpired,
+                footer: demoReactions.data && (
+                  <ReactionBar
+                    key={demoPath}
+                    onToggle={(emoji) => toggleDemoReaction(challenge.id, emoji)}
+                    reactions={demoReactions.data}
+                    currentUserId={user?.id}
+                    nameOf={(id) => nameOf(id) ?? 'Someone'}
+                  />
+                ),
+              }
             : undefined
         }
         action={

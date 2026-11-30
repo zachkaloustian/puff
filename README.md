@@ -24,7 +24,7 @@ There's nothing to download or install.
    can replace your clip until the deadline.
 5. **Deadline passes.** Anyone without an on-time clip gets **PUFFED** automatically, even if nobody
    has the site open.
-6. **Hype it up:** react to clips with 🔥 🤯 🤙 💀 👏, check the **Leaderboard**, and look back through
+6. **Hype it up:** react to the trick video and every clip with 🔥 🤯 🤙 💀 👏, check the **Leaderboard**, and look back through
    **History**.
 
 ### The tabs
@@ -148,8 +148,9 @@ each file **in order, once**, in **SQL Editor → New query** (paste the whole f
 | 11 | `20261127000000_video_cleanup.sql` | Automatic cleanup of old videos (see below) |
 | 12 | `20261127000100_schedule_video_cleanup.sql` | Runs the cleanup every hour (pg_cron + pg_net) |
 | 13 | `20261130000000_late_joiners.sql` | People who join mid-challenge take part in it |
+| 14 | `20261201000000_trick_video_reactions.sql` | Emoji reactions on the trick video too |
 
-- Supabase may warn that a file contains "destructive operations". That's expected for files 8–13
+- Supabase may warn that a file contains "destructive operations". That's expected for files 8–14
   (they replace functions and set permissions) and is safe.
 - An error like `already exists` means the file was already applied. Don't run it twice.
 - Future database changes get a new file here and go into Supabase **before** the site update that needs them.

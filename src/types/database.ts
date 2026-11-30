@@ -268,6 +268,17 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      demo_reactions: {
+        Row: {
+          challenge_id: string
+          user_id: string
+          emoji: ReactionEmoji
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       submission_reactions: {
         Row: {
           submission_id: string
@@ -361,6 +372,8 @@ export type Database = {
       /** Adds or removes the caller’s reaction on a clip. True if it was added. */
       /** Points the caller's profile at an uploaded picture (null clears it). Returns the old path. */
       set_avatar: { Args: { new_path: string | null }; Returns: string | null }
+      /** Adds or removes the caller's reaction on a trick video. True if it was added. */
+      toggle_demo_reaction: { Args: { target_challenge: string; reaction: ReactionEmoji }; Returns: boolean }
       toggle_reaction: { Args: { target_submission: string; reaction: ReactionEmoji }; Returns: boolean }
     }
     Enums: {

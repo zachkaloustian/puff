@@ -1,4 +1,4 @@
-import type { Reaction } from '../../data/reactions'
+import { toggleReaction, type Reaction } from '../../data/reactions'
 import type { Submission } from '../../data/submissions'
 import { formatShortDateTime } from '../../lib/time'
 import { Avatar } from '../ui/Avatar'
@@ -47,7 +47,7 @@ export function ClipFeed({ submissions, currentUserId, onReload, emptyText, reac
               {reactions && (
                 <ReactionBar
                   key={s.videoPath}
-                  submissionId={s.id}
+                  onToggle={(emoji) => toggleReaction(s.id, emoji)}
                   reactions={reactions.get(s.id) ?? NO_REACTIONS}
                   currentUserId={currentUserId}
                   nameOf={nameOf}

@@ -1,18 +1,19 @@
 import { useState } from 'react'
-import { toggleReaction, type Reaction } from '../../data/reactions'
+import type { Reaction } from '../../data/reactions'
 import { friendlyError } from '../../lib/errors'
 import { REACTION_EMOJI, type ReactionEmoji } from '../../types/database'
 import styles from './ReactionBar.module.css'
 
 type ReactionBarProps = {
-  submissionId: string
+  /** Adds or removes the viewer's emoji on this video. Resolves true if it was added. */
+  onToggle: (emoji: ReactionEmoji) => Promise<boolean>
   reactions: Reaction[]
   currentUserId: string | undefined
   nameOf: (userId: string) => string
 }
 
-/** Emoji reactions on one clip. Updates instantly and rolls back if the server says no. */
-export function ReactionBar({ submissionId, reactions, currentUserId, nameOf }: ReactionBarProps) {
+/** Emoji reactions on one video (a clip or the trick video). Updates instantly and rolls back if the server says no. */
+export function ReactionBar({ onToggle, reactions, currentUserId, nameOf }: ReactionBarProps) {
   // Start over whenever fresh reactions arrive from the server.
   const [state, setState] = useState({ source: reactions, list: reactions })
   if (state.source !== reactions) setState({ source: reactions, list: reactions })
@@ -36,7 +37,7 @@ export function ReactionBar({ submissionId, reactions, currentUserId, nameOf }: 
         : s.list.filter((r) => !(r.emoji === emoji && r.userId === currentUserId)),
     }))
     try {
-      const added = await toggleReaction(submissionId, emoji)
+      const added = await onToggle(emoji)
       if (added !== adding) {
         // Someone (e.g. this account on another device) toggled it meanwhile; match the server.
         setState((s) => ({
