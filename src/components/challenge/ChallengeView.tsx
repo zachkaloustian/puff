@@ -233,7 +233,7 @@ export function ChallengeView({ challenge, onChanged, initialNotice }: Challenge
                 expired: demoExpired,
                 footer: demoReactions.data && (
                   <ReactionBar
-                    key={demoPath}
+                    key={`reactions:${demoPath}`}
                     onToggle={(emoji) => toggleDemoReaction(challenge.id, emoji)}
                     reactions={demoReactions.data}
                     currentUserId={user?.id}

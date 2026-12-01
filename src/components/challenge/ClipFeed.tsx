@@ -42,11 +42,12 @@ export function ClipFeed({ submissions, currentUserId, onReload, emptyText, reac
                 </div>
               </div>
               {s.caption && <p className={styles.caption}>{s.caption}</p>}
-              {/* key: a replaced clip gets a fresh player */}
-              <VideoPlayer key={s.videoPath} url={s.url} onReload={onReload} expired={s.expired} />
+              {/* Keys: a replaced clip gets a fresh player and reaction row. Siblings need
+                  different keys, or React can leave stale copies behind on updates. */}
+              <VideoPlayer key={`video:${s.videoPath}`} url={s.url} onReload={onReload} expired={s.expired} />
               {reactions && (
                 <ReactionBar
-                  key={s.videoPath}
+                  key={`reactions:${s.videoPath}`}
                   onToggle={(emoji) => toggleReaction(s.id, emoji)}
                   reactions={reactions.get(s.id) ?? NO_REACTIONS}
                   currentUserId={currentUserId}
